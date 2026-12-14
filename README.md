@@ -94,3 +94,15 @@ All current cyber assessments remain simulated. Satellite change indicators are 
 ## Render deployment
 
 A `render.yaml` Blueprint is included for a free Frankfurt-region Docker web service. It generates an `ADMIN_TOKEN` and uses `/api/health` as the health check. The free service has ephemeral storage and may sleep when idle; this configuration is suitable for a disposable demonstration, not persistent production data. For durable operation, provision managed PostgreSQL/PostGIS and migrate away from SQLite.
+
+
+## SentinelX Intelligence Platform v0.2 branch
+
+This branch adds a GeoCyber Intelligence workspace and defensive intelligence APIs:
+- `GET /api/intel/risk`: explainable, rules-based site prioritization using declared criticality and latest stored observation.
+- `GET /api/intel/change`: observation lead queue with explicit baseline/verification limitations.
+- `GET /api/intel/alerts`: persisted alert register.
+- `POST /api/intel/alerts/{id}/acknowledge`: admin-token-protected acknowledgement with audit event.
+- `GET /api/intel/agents`: bounded analyst-agent roles and safety boundaries.
+
+Risk outputs are not validated predictions. Seeded geo records remain synthetic. The change queue does not claim change detection without comparable scenes from multiple dates. No autonomous scanning, exploitation, or external cyber actions are implemented. Production work still requires PostGIS, durable object storage, a real temporal raster pipeline, source provenance, authorization enforcement, and independent testing.

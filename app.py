@@ -9,7 +9,7 @@ import urllib.request, urllib.error
 
 DB = os.getenv("DATABASE_PATH", "sentinelx.db")
 ADMIN_TOKEN = os.getenv("ADMIN_TOKEN", "change-this-demo-token")
-app = FastAPI(title="SentinelX AI", version="0.1.0", description="Defensive security assessment demo")
+app = FastAPI(title="SentinelX AI", version="0.2.0", description="Defensive security assessment demo")
 app.mount("/static", StaticFiles(directory="static"), name="static")
 
 def db():
@@ -30,6 +30,12 @@ def init():
       latitude REAL NOT NULL, longitude REAL NOT NULL, criticality TEXT NOT NULL,
       region TEXT NOT NULL, notes TEXT NOT NULL, synthetic INTEGER DEFAULT 1,
       created_at TEXT NOT NULL);
+    CREATE TABLE IF NOT EXISTS intelligence_alerts(
+      id INTEGER PRIMARY KEY, title TEXT NOT NULL, severity TEXT NOT NULL,
+      category TEXT NOT NULL, site_id INTEGER, description TEXT NOT NULL,
+      source_type TEXT NOT NULL, synthetic INTEGER DEFAULT 1,
+      status TEXT DEFAULT 'Open', created_at TEXT NOT NULL,
+      FOREIGN KEY(site_id) REFERENCES geo_sites(id));
     CREATE TABLE IF NOT EXISTS geo_observations(
       id INTEGER PRIMARY KEY, site_id INTEGER NOT NULL, provider TEXT NOT NULL,
       product TEXT NOT NULL, observed_at TEXT NOT NULL, cloud_cover REAL,
@@ -78,6 +84,9 @@ def init():
           (2,"Sentinel-2","S2 L2A","2026-11-18T08:12:00Z",5.7,"NDBI",0.42,"Low","Illustrative","",1,"Synthetic demonstration indicator; not derived from a satellite scene."),
           (3,"Planet Labs","PlanetScope (sample metadata)","2026-11-20T07:30:00Z",None,"Visual review","N/A","Review","Illustrative","",1,"Synthetic sample record; Planet imagery/API access is not connected.")]
         c.executemany("INSERT INTO geo_observations(site_id,provider,product,observed_at,cloud_cover,indicator,indicator_value,change_level,confidence,source_url,synthetic,notes,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?, ?,?)", [(*x,now) for x in observations])
+    if c.execute("SELECT COUNT(*) FROM intelligence_alerts").fetchone()[0] == 0:
+        c.execute("INSERT INTO intelligence_alerts(title,severity,category,site_id,description,source_type,synthetic,status,created_at) VALUES(?,?,?,?,?,?,?,?,?)",
+          ("Demonstration observation requires analyst review","Medium","Earth observation",1,"Synthetic sample observation is marked Moderate. Compare independently sourced scenes before treating this as a real environmental or infrastructure change.","Synthetic demo seed",1,"Open",datetime.now(timezone.utc).isoformat()))
     c.commit(); c.close()
 
 @app.on_event("startup")
@@ -283,3 +292,63 @@ def analyst(payload:dict):
             "Treat these as simulated review prompts, not confirmed vulnerabilities. For each item, verify the affected component, collect reproducible evidence, assess business impact, and retest after remediation. "
             "Never run intrusive tests outside a separately approved scope.")
     return {"answer":answer,"context_findings":len(fs),"mode":"deterministic-demo"}
+
+
+# SentinelX Intelligence API — explainable, evidence-linked, defensive decision support.
+# Risk scores are prioritization aids, not predictions. Demo source records remain synthetic.
+@app.get("/api/intel/risk")
+def intelligence_risk():
+    c=db()
+    sites=[dict(x) for x in c.execute("SELECT * FROM geo_sites ORDER BY id")]
+    observations=[dict(x) for x in c.execute("SELECT * FROM geo_observations ORDER BY observed_at DESC")]
+    c.close()
+    latest={}
+    for o in observations:
+        latest.setdefault(o["site_id"],o)
+    output=[]
+    for s in sites:
+        score={"Critical":72,"High":58,"Medium":38,"Low":20}.get(s["criticality"],35)
+        factors=[{"factor":"Declared asset criticality","impact":score,"source":"geo_sites.criticality"}]
+        obs=latest.get(s["id"])
+        if obs:
+            delta={"High":18,"Moderate":10,"Low":3}.get(obs.get("change_level"),0)
+            score=min(100,score+delta)
+            factors.append({"factor":"Latest observation change level","impact":delta,"source":obs.get("provider","Unknown")+" / "+obs.get("product","")})
+        else:
+            factors.append({"factor":"Observation coverage","impact":0,"source":"No linked observation"})
+        output.append({"site_id":s["id"],"site":s["name"],"region":s["region"],"criticality":s["criticality"],"risk_score":score,"band":"Critical" if score>=80 else "High" if score>=60 else "Moderate" if score>=40 else "Low","confidence":"Low" if s.get("synthetic",1) else "Review required","factors":factors,"data_status":"Synthetic demonstration inputs" if s.get("synthetic",1) else "Requires analyst validation"})
+    return {"items":sorted(output,key=lambda x:x["risk_score"],reverse=True),"method":"Transparent weighted heuristic v0.2","disclaimer":"Not a validated risk model. Scores use declared criticality and the latest stored observation only; seeded inputs are synthetic."}
+
+@app.get("/api/intel/change")
+def intelligence_change():
+    c=db()
+    rows=[dict(x) for x in c.execute("""SELECT o.*,s.name site_name,s.region FROM geo_observations o JOIN geo_sites s ON s.id=o.site_id ORDER BY o.observed_at DESC LIMIT 100""")]
+    c.close()
+    items=[]
+    for x in rows:
+        items.append({"site_id":x["site_id"],"site":x["site_name"],"region":x["region"],"observed_at":x["observed_at"],"indicator":x["indicator"],"value":x["indicator_value"],"change_level":x["change_level"],"confidence":x["confidence"],"provider":x["provider"],"product":x["product"],"synthetic":bool(x.get("synthetic",1)),"interpretation":"Review candidate only; a single observation is not a temporal change measurement."})
+    return {"items":items,"baseline_available":False,"message":"True change intelligence requires comparable, cloud-masked scenes from at least two dates. Current records are displayed as observation leads, not confirmed change detections."}
+
+@app.get("/api/intel/alerts")
+def intelligence_alerts():
+    c=db()
+    rows=[dict(x) for x in c.execute("""SELECT a.*,s.name site_name FROM intelligence_alerts a LEFT JOIN geo_sites s ON s.id=a.site_id ORDER BY a.id DESC LIMIT 100""")]
+    c.close()
+    return {"items":rows,"count":len(rows),"notice":"Alerts are generated from demonstration records and must not be interpreted as live incident notifications."}
+
+@app.post("/api/intel/alerts/{alert_id}/acknowledge")
+def acknowledge_intelligence_alert(alert_id:int,x_admin_token:str=Header(default=None)):
+    auth(x_admin_token)
+    c=db(); cur=c.execute("UPDATE intelligence_alerts SET status='Acknowledged' WHERE id=?",(alert_id,)); c.commit(); c.close()
+    if cur.rowcount==0: raise HTTPException(404,"Alert not found")
+    audit("admin","Intelligence alert acknowledged",f"Alert #{alert_id}")
+    return {"ok":True,"status":"Acknowledged"}
+
+@app.get("/api/intel/agents")
+def intelligence_agents():
+    return {"agents":[
+      {"name":"Geo Analyst","role":"Scene metadata, observation quality and AOI context","mode":"Advisory","status":"Ready"},
+      {"name":"Risk Analyst","role":"Explainable asset exposure prioritization","mode":"Rules-based","status":"Ready"},
+      {"name":"Change Analyst","role":"Baseline/current scene comparison and confidence review","mode":"Evidence-gated","status":"Baseline required"},
+      {"name":"Cyber Analyst","role":"Correlate authorized assets and validated security findings","mode":"Human-approved","status":"Demo only"}],
+      "safety":"No autonomous scanning, exploitation, or external actions are enabled. Agent outputs are advisory and evidence-bound."}

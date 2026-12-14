@@ -3,7 +3,8 @@ services:
     name: sentinelx-ai
     runtime: docker
     plan: free
-    region: frankfurt
+    region: virginia
+    healthCheckPath: /api/health
     healthCheckPath: /api/health
     envVars:
       - key: ADMIN_TOKEN
