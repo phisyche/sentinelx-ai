@@ -84,6 +84,9 @@ def init():
           (2,"Sentinel-2","S2 L2A","2026-11-18T08:12:00Z",5.7,"NDBI",0.42,"Low","Illustrative","",1,"Synthetic demonstration indicator; not derived from a satellite scene."),
           (3,"Planet Labs","PlanetScope (sample metadata)","2026-11-20T07:30:00Z",None,"Visual review","N/A","Review","Illustrative","",1,"Synthetic sample record; Planet imagery/API access is not connected.")]
         c.executemany("INSERT INTO geo_observations(site_id,provider,product,observed_at,cloud_cover,indicator,indicator_value,change_level,confidence,source_url,synthetic,notes,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?, ?,?)", [(*x,now) for x in observations])
+    if c.execute("SELECT COUNT(*) FROM intelligence_alerts").fetchone()[0] == 0:
+        c.execute("INSERT INTO intelligence_alerts(title,severity,category,site_id,description,source_type,synthetic,status,created_at) VALUES(?,?,?,?,?,?,?,?,?)",
+          ("Demonstration observation requires analyst review","Medium","Earth observation",1,"Synthetic sample observation is marked Moderate. Compare independently sourced scenes before treating this as a real environmental or infrastructure change.","Synthetic demo seed",1,"Open",datetime.now(timezone.utc).isoformat()))
     c.commit(); c.close()
 
 @app.on_event("startup")
