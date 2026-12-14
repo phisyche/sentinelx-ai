@@ -1,0 +1,13 @@
+services:
+  sentinelx:
+    build: .
+    ports:
+      - "10000:10000"
+    environment:
+      ADMIN_TOKEN: ${ADMIN_TOKEN:-change-this-demo-token}
+      DATABASE_PATH: /data/sentinelx.db
+    volumes:
+      - sentinelx_data:/data
+    restart: unless-stopped
+volumes:
+  sentinelx_data:

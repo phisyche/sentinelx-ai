@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: sentinelx-ai
+    runtime: docker
+    plan: free
+    region: frankfurt
+    healthCheckPath: /api/health
+    envVars:
+      - key: ADMIN_TOKEN
+        generateValue: true
+      - key: DATABASE_PATH
+        value: /tmp/sentinelx.db
