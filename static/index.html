@@ -19,7 +19,7 @@ button,input,select{font:inherit}.layout{display:grid;grid-template-columns:248p
  <div class="navlabel">WORKSPACE</div>
  <button class="active" data-page="overview"><span class="ico">◫</span><span>Command Center</span></button>
  <button data-page="assets"><span class="ico">◇</span><span>Assets & Scope</span></button>
- <button data-page="geospatial"><span class="ico">⌖</span><span>GeoIntelligence</span></button>
+ <button data-page="geospatial"><span class="ico">⌖</span><span>GeoIntelligence</span></button>\n  <button data-page="intelcenter"><span class="ico">◈</span><span>GeoCyber Intelligence</span></button>
  <button data-page="assessments"><span class="ico">⌁</span><span>Assessments</span></button>
  <button data-page="findings"><span class="ico">⚑</span><span>Vulnerabilities</span></button>
  <button data-page="attack"><span class="ico">◎</span><span>Attack Surface</span></button>
@@ -73,7 +73,25 @@ button,input,select{font:inherit}.layout{display:grid;grid-template-columns:248p
   <div class="card"><div class="sectionhead"><h2>Provider readiness</h2><span class="pill">CONNECTORS</span></div><div id="geoProviders" class="list"></div><p class="hint" style="margin-top:12px">Sentinel-2 and Landsat use public Element 84 Earth Search STAC metadata. Planet Labs requires an entitled API connection. Raster processing and storage are next-stage capabilities.</p></div>
  </div>
 </section>
-<section class="page" id="assessments"><div class="split"><div class="sub">Assessment orchestration and execution history.</div><button class="btn primary" onclick="openScan()">＋ New assessment</button></div><div class="notice">All jobs in this proof of concept are simulated. Production scanner integrations require separately verified authorization.</div><div class="card"><div class="tablewrap"><table><thead><tr><th>Assessment</th><th>Asset</th><th>Mode</th><th>Status</th><th>Created</th></tr></thead><tbody id="scanRows"></tbody></table></div></div></section>
+<section class="page" id="intelcenter">
+ <div class="sub">A unified operating picture across geospatial exposure, earth observation leads, defensive cyber context and analyst-reviewed alerts.</div>
+ <div class="notice">INTELLIGENCE SAFETY · Risk scores are transparent heuristics. Existing seeded sites and observations are synthetic. No live cyber probing or autonomous offensive actions are performed.</div>
+ <div class="grid kpis">
+  <div class="card"><div class="kpihead">SITES IN RISK REGISTER</div><div class="kpi" id="ixSites">—</div><div class="hint">Mapped geospatial assets</div></div>
+  <div class="card"><div class="kpihead">HIGH / CRITICAL PRIORITY</div><div class="kpi" id="ixHigh">—</div><div class="hint">Heuristic triage, not prediction</div></div>
+  <div class="card"><div class="kpihead">OBSERVATION LEADS</div><div class="kpi" id="ixChanges">—</div><div class="hint">Requires baseline verification</div></div>
+  <div class="card"><div class="kpihead">OPEN INTELLIGENCE ALERTS</div><div class="kpi" id="ixAlerts">—</div><div class="hint">Analyst acknowledgement workflow</div></div>
+ </div>
+ <div class="grid two">
+  <div class="card"><div class="sectionhead"><h2>Geospatial risk register</h2><span class="pill">EXPLAINABLE HEURISTIC</span></div><div class="tablewrap"><table><thead><tr><th>Site</th><th>Region</th><th>Score</th><th>Band</th><th>Confidence</th></tr></thead><tbody id="ixRiskRows"></tbody></table></div></div>
+  <div class="card"><div class="sectionhead"><h2>Intelligence agents</h2><span class="pill">HUMAN-LED</span></div><div id="ixAgents" class="list"></div><p class="hint">Agents provide bounded analysis. They cannot execute scans or make operational changes.</p></div>
+ </div>
+ <div class="grid two" style="margin-top:15px">
+  <div class="card"><div class="sectionhead"><h2>Change intelligence queue</h2><span class="pill">OBSERVATION LEADS</span></div><div id="ixChangeRows" class="list"></div><p class="hint">No baseline/current scene pair is currently established; no item is labelled a confirmed change.</p></div>
+  <div class="card"><div class="sectionhead"><h2>Alerts and analyst actions</h2><span class="pill">AUDITABLE</span></div><div id="ixAlertRows" class="list"></div><p class="hint">Acknowledgement requires the administrator token and is recorded in the audit log.</p></div>
+ </div>
+ </section>
+\n <section class="page" id="assessments"><div class="split"><div class="sub">Assessment orchestration and execution history.</div><button class="btn primary" onclick="openScan()">＋ New assessment</button></div><div class="notice">All jobs in this proof of concept are simulated. Production scanner integrations require separately verified authorization.</div><div class="card"><div class="tablewrap"><table><thead><tr><th>Assessment</th><th>Asset</th><th>Mode</th><th>Status</th><th>Created</th></tr></thead><tbody id="scanRows"></tbody></table></div></div></section>
 <section class="page" id="findings"><div class="sub">Prioritized security observations, confidence and remediation guidance.</div><div class="card"><div class="tablewrap"><table><thead><tr><th>Finding</th><th>Asset</th><th>Severity</th><th>Confidence</th><th>Status</th><th>Action</th></tr></thead><tbody id="findingRows"></tbody></table></div></div></section>
 <section class="page" id="attack"><div class="sub">Illustrative asset relationships. Edges are seeded demo relationships, not discovered network paths.</div><div class="card"><div class="sectionhead"><h2>Attack surface relationship map</h2><span class="pill">ILLUSTRATIVE</span></div><div class="graph"><div class="graphinner"><div class="node">Customer Portal<small>Web application</small></div><span class="arrow">⇄</span><div class="node">Payments API<small>API service</small></div><span class="arrow">⇄</span><div class="node">Identity Service<small>Authentication</small></div><span class="arrow">⇄</span><div class="node">Staging Cluster<small>Cloud environment</small></div></div></div></div><div class="card" style="margin-top:15px"><h2 style="font-size:14px">Relationship interpretation</h2><p class="muted">Use this view to reason about trust boundaries and dependencies. In a production deployment, populate graph edges only from authorized inventory, cloud configuration exports, repository manifests, and validated telemetry.</p></div></section>
 <section class="page" id="analyst"><div class="sub">Ask questions about the seeded assessment workspace. Demo mode uses a deterministic response; connect a model provider through a policy gateway for production.</div><div class="card"><div class="eyebrow">SENTINELX REASONING CONSOLE</div><h2 style="font-size:18px">Security analyst</h2><div id="chat" class="list" style="margin:20px 0"><div class="item"><div><strong>SentinelX Analyst</strong><small>I'm ready to help interpret the demo findings. Ask about prioritization, remediation, or assessment coverage.</small></div></div></div><div class="formrow"><input class="field" id="question" style="flex:1" placeholder="e.g. What should we prioritize first?"><button class="btn primary" onclick="askAnalyst()">Ask analyst</button></div><div class="hint">AI output should be treated as advisory. Verify every claim against source evidence.</div></div></section>
@@ -139,4 +157,4 @@ async function changeStatus(id){let status=prompt("New status: Open, In review, 
 async function policyToggle(id,on){authorized(async()=>{try{await api(`/api/policies/${id}?enabled=${on}`,{method:"PATCH",write:true});notify("Policy updated");loadPolicies()}catch(e){notify(e.message)}})}
 async function askAnalyst(){let q=question.value.trim();if(!q)return;chat.innerHTML+=`<div class="item"><div><strong>You</strong><small>${esc(q)}</small></div></div>`;question.value="";try{let d=await api("/api/analyst",{method:"POST",body:JSON.stringify({question:q})});chat.innerHTML+=`<div class="item"><div><strong>SentinelX Analyst <span class="tag amber">DEMO</span></strong><small>${esc(d.answer)}</small></div></div>`}catch(e){notify(e.message)}}
 loadOverview();
-</script></body></html>
+</script><script src="/static/intelligence.js"></script></body></html>
