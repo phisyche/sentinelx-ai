@@ -108,7 +108,7 @@ button,input,select{font:inherit}.layout{display:grid;grid-template-columns:248p
 <div class="toast" id="toast"></div>
 <script>
 let token="",pendingAction=null,chart=null;
-const titles={overview:"Command Center",assets:"Assets & Scope",geospatial:"GeoIntelligence",assessments:"Assessments",findings:"Vulnerabilities",attack:"Attack Surface",analyst:"AI Analyst",intelligence:"Threat Intelligence",reports:"Reports",policies:"Security Policies",audit:"Audit Logs",settings:"System Settings"};
+const titles={overview:"Command Center",assets:"Assets & Scope",geospatial:"GeoIntelligence",intelcenter:"GeoCyber Intelligence",assessments:"Assessments",findings:"Vulnerabilities",attack:"Attack Surface",analyst:"AI Analyst",intelligence:"Threat Intelligence",reports:"Reports",policies:"Security Policies",audit:"Audit Logs",settings:"System Settings"};
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 async function api(url,opts={}){let r=await fetch(url,{...opts,headers:{...(opts.headers||{}),...(opts.write?{"X-Admin-Token":token}:{}),...(opts.body?{"Content-Type":"application/json"}:{})}});let d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.detail||"Request failed");return d}
 function notify(s){let t=document.getElementById("toast");t.textContent=s;t.style.display="block";setTimeout(()=>t.style.display="none",3000)}
